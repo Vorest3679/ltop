@@ -151,9 +151,10 @@ apps/web               → 仅依赖 schema 契约（不引入 server 运行时�
 | Manager Agent | 调研任务、拆分并行轴、分发开发/测试任务、撰写交接文档、推进下一个节点 | Antigravity + Gemini 4 Neon |
 | Dev Agent | 在独立分支实现功能并自测，响应 Spec/Standard 审查返工 | DimCode + DeepSeek v4.1 Flash |
 | Test Agent | 在独立分支构建对抗性测试与验证，不参与实现 | DimCode + DeepSeek v4.1 Flash |
-| Spec Reviewer | 审查是否达成需求与验收标准，可归并 Dev/Test 分支做集成验证 | DimCode + DeepSeek v4.1 Flash |
-| Standard Reviewer | 审查是否符合编码规范、边界与红线 | DimCode + DeepSeek v4.1 Flash |
+| Spec Reviewer | 审查是否达成需求与验收标准，可归并 Dev/Test 分支做集成验证 | DimCode + Kimi K3.1 Pro |
+| Standard Reviewer | 审查是否符合编码规范、边界与红线 | DimCode + Kimi K3.1 Pro |
 
+- 审查 Agent（Spec / Standard）统一使用 **DimCode + Kimi K3.1 Pro**；Dev/Test 使用 **DimCode + DeepSeek v4.1 Flash**。
 - Agent 间通信可使用 ACP 或 Lody 自带通信协议；消息必须自包含任务上下文、分支、节点 id 与期望动作。
 - Admin 只向用户汇报，不直接改业务代码；Manager 负责调度，不替代 Dev/Test 的独立实现与验证。
 
