@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "75360dcf-5169-46f9-8beb-3da4e4557b52",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Users/vorest/.lody/repos/local---f88cb1046812/worktrees/837b4db6-a5e6-46d2-a428-dfd2a3f24033/docs/graph/00-foundation/blueprint.archify.json",
+  "output": "/Users/vorest/.lody/repos/local---f88cb1046812/worktrees/837b4db6-a5e6-46d2-a428-dfd2a3f24033/docs/graph/00-foundation/blueprint.html",
+  "specification": {
+    "sha256": "c9679e608a2bf444eeb67c1a585af56b08cf1d55c6c7d6b471098b1f1a5ade07",
+    "bytes": 7382
+  },
+  "artifact": {
+    "sha256": "ddf8a79c8b33d3934718764a107b10831828d3be01ea38c1b72b69f8e80407ce",
+    "bytes": 970072
+  }
+}

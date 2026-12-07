@@ -24,11 +24,13 @@ description: "对照架构边界、本地安全红线、非阻塞存储规则及
    - **命名与单位**：时间/大小/费用字段是否带明确单位（`Ms` / `Ns` / `Bytes` / `Seconds` / `Usd`）？跨层是否保持同名？
    - **生命周期与取消**：定时器、SSE 订阅、文件 watch、子进程是否都有确定性的 cleanup 与 `AbortSignal` 处理？耗时是否用单调时钟？
    - **错误处理**：是否存在空 `catch {}`、假成功、或仅用于旧调试的防御性 `try/catch`？
+   - **规模与前端可读性**：单文件是否少于 600 行、同目录直属文件是否不超过 12 个？是否避免超过 2 KB 的内联多边形/SVG/几何 `const`？TSX 标签是否默认多行？
+   - **Vibe 预算**：单个 task 节点改动是否不超过 15 个文件？节点是否为可独立验收的纵向切片，而不是整个 package/layer？超限是否有 `docs/issue/` 公开记录、相关 Agent 回应与活动二级主分支方案？Archify/Artideck 生成产物是否已由 `.gitattributes` 的 `linguist-generated` 排除，审阅是否以 Markdown 与源 JSON 为准？
 4. **检查测试有效性（P1）**：
    - 每条新增测试是否能守护真实回归，而不是锁定私有实现细节？
    - 异步/并发/节流测试是否确定性（无脆弱固定 `sleep`）？是否隔绝真实网络与宿主机数据？
 5. **执行并如实报告验证**：
-   - 运行受影响范围的 `vp test <path>`、`vp check` 与 `git diff --check`。
+   - 确认 Dev 已先运行 `vp check`（Oxfmt 格式化 + Oxlint + 类型检查），再运行受影响范围的 `vp test <path>` 与 `git diff --check`。
    - 报告时明确区分「已执行且通过」「未执行」「跳过及原因」。
 
 ## 输出格式

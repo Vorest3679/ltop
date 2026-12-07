@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "ltop 系统蓝图",
+    "subtitle": "本地优先、跨 harness、span 级运行时观测",
+    "locale": "zh-CN",
+    "output": "docs/graph/00-foundation/blueprint.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Vorest3679/ltop.git",
+      "revision": "8d39b0d3cb2ffd5d6e091a387379320d7c05ac5e"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "harness",
+      "type": "external",
+      "label": "Harness Agent",
+      "sublabel": "Claude / Pi / OMP / Dim",
+      "sources": [
+        {
+          "path": "docs/specs/00-overview.md",
+          "line": 6,
+          "label": "双通道观测"
+        }
+      ]
+    },
+    {
+      "id": "adapterHarness",
+      "type": "backend",
+      "label": "packages/adapter-*",
+      "sublabel": "harness 事件映射",
+      "tag": "仅依赖 schema + adapter-core",
+      "sources": [
+        {
+          "path": "docs/specs/00-overview.md",
+          "line": 42,
+          "label": "adapter 包"
+        }
+      ]
+    },
+    {
+      "id": "adapterAcp",
+      "type": "backend",
+      "label": "packages/adapter-acp",
+      "sublabel": "ACP 状态机 + stdio proxy",
+      "tag": "L4 透明观测",
+      "sources": [
+        {
+          "path": "docs/specs/00-overview.md",
+          "line": 41,
+          "label": "ACP adapter"
+        }
+      ]
+    },
+    {
+      "id": "adapterCore",
+      "type": "backend",
+      "label": "packages/adapter-core",
+      "sublabel": "有界队列 / 微批上报",
+      "tag": "失败降级不抛宿主",
+      "sources": [
+        {
+          "path": "docs/specs/00-overview.md",
+          "line": 40,
+          "label": "采集基座"
+        }
+      ]
+    },
+    {
+      "id": "otlp",
+      "type": "external",
+      "label": "OTLP / NDJSON",
+      "sublabel": "外部采集输入",
+      "sources": [
+        {
+          "path": "docs/specs/00-overview.md",
+          "line": 65,
+          "label": "OTLP 契约"
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "type": "backend",
+      "label": "packages/server",
+      "sublabel": "Fastify + oRPC + SseHub",
+      "tag": "127.0.0.1:4728",
+      "sources": [
+        {
+          "path": "docs/specs/00-overview.md",
+          "line": 60,
+          "label": "单端口契约"
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "label": "packages/core",
+      "sublabel": "脱敏 / 计费 / Span 树 / 导出",
+      "tag": "纯领域逻辑",
+      "sources": [
+        {
+          "path": "docs/specs/00-overview.md",
+          "line": 38,
+          "label": "core 边界"
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "type": "database",
+      "label": "packages/storage",
+      "sublabel": "Kysely + #sqlite",
+      "tag": "1 Writer + N Reader",
+      "sources": [
+        {
+          "path": "docs/specs/00-overview.md",
+          "line": 88,
+          "label": "单写多读"
+        }
+      ]
+    },
+    {
+      "id": "schema",
+      "type": "security",
+      "label": "packages/schema",
+      "sublabel": "Zod v4 + oRPC contract",
+      "tag": "零内部依赖",
+      "sources": [
+        {
+          "path": "docs/specs/00-overview.md",
+          "line": 50,
+          "label": "契约铁律"
+        }
+      ]
+    },
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "apps/web",
+      "sublabel": "React 19 / Canvas 瀑布图",
+      "tag": "DataSource 兼容离线导出",
+      "sources": [
+        {
+          "path": "docs/specs/00-overview.md",
+          "line": 45,
+          "label": "Web UI"
+        }
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "backend",
+      "label": "packages/cli",
+      "sublabel": "serve / proxy / query / export",
+      "tag": "stdout 纯净",
+      "sources": [
+        {
+          "path": "docs/specs/00-overview.md",
+          "line": 43,
+          "label": "CLI 命令"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "harness-events",
+      "from": "harness",
+      "to": "adapterHarness",
+      "label": "事件 / hook"
+    },
+    {
+      "id": "harness-acp",
+      "from": "harness",
+      "to": "adapterAcp",
+      "label": "ACP stdio",
+      "variant": "dashed"
+    },
+    {
+      "id": "harness-to-core",
+      "from": "adapterHarness",
+      "to": "adapterCore",
+      "label": "spans"
+    },
+    {
+      "id": "acp-to-core",
+      "from": "adapterAcp",
+      "to": "adapterCore",
+      "label": "spans"
+    },
+    {
+      "id": "core-to-server",
+      "from": "adapterCore",
+      "to": "server",
+      "label": "POST /v1/ingest",
+      "variant": "emphasis"
+    },
+    {
+      "id": "otlp-to-server",
+      "from": "otlp",
+      "to": "server",
+      "label": "OTLP / HTTP",
+      "variant": "emphasis"
+    },
+    {
+      "id": "server-core",
+      "from": "server",
+      "to": "core",
+      "label": "领域调用"
+    },
+    {
+      "id": "server-storage",
+      "from": "server",
+      "to": "storage",
+      "label": "Kysely"
+    },
+    {
+      "id": "server-schema",
+      "from": "server",
+      "to": "schema",
+      "label": "contract"
+    },
+    {
+      "id": "core-schema",
+      "from": "core",
+      "to": "schema",
+      "label": "contract"
+    },
+    {
+      "id": "storage-schema",
+      "from": "storage",
+      "to": "schema",
+      "label": "contract"
+    },
+    {
+      "id": "web-server",
+      "from": "web",
+      "to": "server",
+      "label": "oRPC / SSE",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cli-server",
+      "from": "cli",
+      "to": "server",
+      "label": "serve / createRouterClient"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "契约层",
+      "items": [
+        "schema 零内部依赖，Zod v4 单一事实源",
+        "同时产出 TS 类型、JSON Schema 与 OpenAPI 3.1",
+        "所有跨层 DTO 不泄漏 SQLite 原始列",
+        "所有 adapter 与 UI 仅通过 schema 契约通信，图中省略重复契约边"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "运行时",
+      "items": [
+        "Fastify 只做薄协议壳，oRPC 挂独立子插件",
+        "storage 单 Writer、热冷分表、Worker 读写隔离",
+        "高频 span 流走独立 SseHub，15s 心跳"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "采集边界",
+      "items": [
+        "adapter-core 有界队列 + 微批 + droppedCount",
+        "观测器故障绝不阻塞或弄崩宿主 Agent",
+        "OTLP 支持 JSON / Protobuf / gzip"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "本地安全",
+      "items": [
+        "默认只绑 127.0.0.1，校验 Host / Origin",
+        "写操作强制 X-Ltop-Action: 1",
+        "运行期日志只进 stderr，stdout 保持纯净"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "任务切片",
+      "items": [
+        "Foundation F0–F7：先交付可构建 / 可测试的最小骨架",
+        "数据 C1 / C2 / C6：Ingest → 持久化 → Query/CLI → 脱敏计费",
+        "界面 C3–C5 / C9 / C10：Session/Span 树 → 瀑布图 → 详情/Diff → 导出/TUI",
+        "适配与运维 C7 / C8 / C11：ACP、harness、端口恢复 / 优雅停机",
+        "C12 端到端验收：契约、安全、性能与 Lighthouse 证据"
+      ]
+    }
+  ]
+}

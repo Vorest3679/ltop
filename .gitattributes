@@ -1,0 +1,9 @@
+# Archify / Artideck 生成产物
+# 这些文件由 blueprint.archify.json 等源文件重新生成，不计入代码量、
+# 15 文件任务预算或按行数触发的审查门槛；审阅时以 Markdown 与源 JSON 为准。
+docs/graph/**/*.html linguist-generated=true -diff
+docs/graph/**/*.svg linguist-generated=true -diff
+docs/graph/**/*.delivery.json linguist-generated=true -diff
+docs/graph/**/*.finalize*.json linguist-generated=true -diff
+docs/graph/**/*.browser-check.json linguist-generated=true -diff
+docs/graph/**/*.visual-check.json linguist-generated=true -diff
