@@ -12,6 +12,7 @@
 - 系统总纲、包边界与本地 Server 契约：[docs/specs/00-overview.md](./docs/specs/00-overview.md)
 - `../fork` 参考仓库地图：[docs/specs/01-references.md](./docs/specs/01-references.md)
 - TypeScript Monorepo 编码与审查规范：[docs/specs/02-coding-style.md](./docs/specs/02-coding-style.md)
+- 数据模型（Zod v4）与 SQLite 存储设计：[docs/specs/03-schema-and-storage.md](./docs/specs/03-schema-and-storage.md)
 
 ## 3. 技术栈
 
